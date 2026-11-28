@@ -1,0 +1,1713 @@
+{
+ "Q01": {
+  "level": "BEGINNER",
+  "area": "G. Operational Performance",
+  "question": "How many records does each cleaned table hold (data sanity check)?",
+  "explanation": "UNION ALL of COUNT(*) per table confirms nothing was lost or fanned-out during cleaning.",
+  "file": "exploratory_analysis.sql",
+  "sql": "SELECT 'fact_orders' AS table_name, COUNT(*) AS row_count FROM fact_orders\nUNION ALL SELECT 'fact_order_items', COUNT(*) FROM fact_order_items\nUNION ALL SELECT 'dim_customers',    COUNT(*) FROM dim_customers\nUNION ALL SELECT 'dim_products',     COUNT(*) FROM dim_products\nUNION ALL SELECT 'dim_sellers',      COUNT(*) FROM dim_sellers\nUNION ALL SELECT 'fact_reviews',     COUNT(*) FROM fact_reviews;",
+  "columns": [
+   "table_name",
+   "row_count"
+  ],
+  "rows": [
+   {
+    "table_name": "fact_orders",
+    "row_count": 99441
+   },
+   {
+    "table_name": "fact_order_items",
+    "row_count": 112650
+   },
+   {
+    "table_name": "dim_customers",
+    "row_count": 99441
+   },
+   {
+    "table_name": "dim_products",
+    "row_count": 32951
+   },
+   {
+    "table_name": "dim_sellers",
+    "row_count": 3095
+   },
+   {
+    "table_name": "fact_reviews",
+    "row_count": 98673
+   }
+  ],
+  "n_rows": 6
+ },
+ "Q02": {
+  "level": "BEGINNER",
+  "area": "G. Operational Performance",
+  "question": "What share of all orders ends in each order status?",
+  "explanation": "GROUP BY status; the percentage uses a scalar subquery for the grand total.",
+  "file": "exploratory_analysis.sql",
+  "sql": "SELECT order_status,\n       COUNT(*) AS orders,\n       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM fact_orders), 2) AS pct_of_orders\nFROM fact_orders\nGROUP BY order_status\nORDER BY orders DESC;",
+  "columns": [
+   "order_status",
+   "orders",
+   "pct_of_orders"
+  ],
+  "rows": [
+   {
+    "order_status": "delivered",
+    "orders": 96478,
+    "pct_of_orders": 97.02
+   },
+   {
+    "order_status": "shipped",
+    "orders": 1107,
+    "pct_of_orders": 1.11
+   },
+   {
+    "order_status": "canceled",
+    "orders": 625,
+    "pct_of_orders": 0.63
+   },
+   {
+    "order_status": "unavailable",
+    "orders": 609,
+    "pct_of_orders": 0.61
+   },
+   {
+    "order_status": "invoiced",
+    "orders": 314,
+    "pct_of_orders": 0.32
+   },
+   {
+    "order_status": "processing",
+    "orders": 301,
+    "pct_of_orders": 0.3
+   },
+   {
+    "order_status": "created",
+    "orders": 5,
+    "pct_of_orders": 0.01
+   },
+   {
+    "order_status": "approved",
+    "orders": 2,
+    "pct_of_orders": 0.0
+   }
+  ],
+  "n_rows": 8
+ },
+ "Q03": {
+  "level": "BEGINNER",
+  "area": "A. Sales Performance",
+  "question": "What are the headline KPIs (revenue, freight, orders, items, customers, AOV)?",
+  "explanation": "Aggregate functions over the in-scope sales view. AOV = item revenue / orders.",
+  "file": "exploratory_analysis.sql",
+  "sql": "SELECT ROUND(SUM(price), 2)                         AS total_revenue,\n       ROUND(SUM(freight_value), 2)                 AS total_freight,\n       COUNT(DISTINCT order_id)                     AS total_orders,\n       COUNT(*)                                     AS items_sold,\n       COUNT(DISTINCT customer_unique_id)           AS unique_customers,\n       ROUND(SUM(price) / COUNT(DISTINCT order_id), 2) AS avg_order_value\nFROM v_sales;",
+  "columns": [
+   "total_revenue",
+   "total_freight",
+   "total_orders",
+   "items_sold",
+   "unique_customers",
+   "avg_order_value"
+  ],
+  "rows": [
+   {
+    "total_revenue": 13449529.68,
+    "total_freight": 2234177.06,
+    "total_orders": 97905,
+    "items_sold": 111752,
+    "unique_customers": 94703,
+    "avg_order_value": 137.37
+   }
+  ],
+  "n_rows": 1
+ },
+ "Q04": {
+  "level": "BEGINNER",
+  "area": "F. Time Analysis",
+  "question": "How do revenue and orders evolve month by month?",
+  "explanation": "GROUP BY purchase month, ORDER BY chronologically.",
+  "file": "exploratory_analysis.sql",
+  "sql": "SELECT purchase_month,\n       COUNT(DISTINCT order_id) AS orders,\n       ROUND(SUM(price), 2)     AS revenue\nFROM v_sales\nGROUP BY purchase_month\nORDER BY purchase_month;",
+  "columns": [
+   "purchase_month",
+   "orders",
+   "revenue"
+  ],
+  "rows": [
+   {
+    "purchase_month": "2017-01",
+    "orders": 787,
+    "revenue": 120098.27
+   },
+   {
+    "purchase_month": "2017-02",
+    "orders": 1718,
+    "revenue": 244959.35
+   },
+   {
+    "purchase_month": "2017-03",
+    "orders": 2617,
+    "revenue": 368341.32
+   },
+   {
+    "purchase_month": "2017-04",
+    "orders": 2377,
+    "revenue": 353842.98
+   },
+   {
+    "purchase_month": "2017-05",
+    "orders": 3640,
+    "revenue": 503159.19
+   },
+   {
+    "purchase_month": "2017-06",
+    "orders": 3205,
+    "revenue": 429916.61
+   },
+   {
+    "purchase_month": "2017-07",
+    "orders": 3946,
+    "revenue": 492287.3
+   },
+   {
+    "purchase_month": "2017-08",
+    "orders": 4272,
+    "revenue": 568245.79
+   },
+   {
+    "purchase_month": "2017-09",
+    "orders": 4227,
+    "revenue": 621415.91
+   },
+   {
+    "purchase_month": "2017-10",
+    "orders": 4547,
+    "revenue": 660179.62
+   },
+   {
+    "purchase_month": "2017-11",
+    "orders": 7421,
+    "revenue": 1003862.14
+   },
+   {
+    "purchase_month": "2017-12",
+    "orders": 5618,
+    "revenue": 742183.79
+   },
+   {
+    "purchase_month": "2018-01",
+    "orders": 7187,
+    "revenue": 945456.29
+   },
+   {
+    "purchase_month": "2018-02",
+    "orders": 6624,
+    "revenue": 837895.43
+   },
+   {
+    "purchase_month": "2018-03",
+    "orders": 7168,
+    "revenue": 981051.06
+   },
+   {
+    "purchase_month": "2018-04",
+    "orders": 6919,
+    "revenue": 993592.98
+   },
+   {
+    "purchase_month": "2018-05",
+    "orders": 6833,
+    "revenue": 992871.75
+   },
+   {
+    "purchase_month": "2018-06",
+    "orders": 6145,
+    "revenue": 863265.53
+   },
+   {
+    "purchase_month": "2018-07",
+    "orders": 6233,
+    "revenue": 878044.27
+   },
+   {
+    "purchase_month": "2018-08",
+    "orders": 6421,
+    "revenue": 848860.1
+   }
+  ],
+  "n_rows": 20
+ },
+ "Q05": {
+  "level": "BEGINNER",
+  "area": "D. Product Analysis",
+  "question": "Which 10 product categories generate the most revenue?",
+  "explanation": "GROUP BY category, ORDER BY revenue DESC, LIMIT 10.",
+  "file": "exploratory_analysis.sql",
+  "sql": "SELECT category_en,\n       COUNT(*)             AS items_sold,\n       ROUND(SUM(price), 2) AS revenue\nFROM v_sales\nGROUP BY category_en\nORDER BY revenue DESC\nLIMIT 10;",
+  "columns": [
+   "category_en",
+   "items_sold",
+   "revenue"
+  ],
+  "rows": [
+   {
+    "category_en": "health_beauty",
+    "items_sold": 9585,
+    "revenue": 1251145.54
+   },
+   {
+    "category_en": "watches_gifts",
+    "items_sold": 5965,
+    "revenue": 1194824.97
+   },
+   {
+    "category_en": "bed_bath_table",
+    "items_sold": 11089,
+    "revenue": 1035485.07
+   },
+   {
+    "category_en": "sports_leisure",
+    "items_sold": 8573,
+    "revenue": 977728.77
+   },
+   {
+    "category_en": "computers_accessories",
+    "items_sold": 7760,
+    "revenue": 902922.7
+   },
+   {
+    "category_en": "furniture_decor",
+    "items_sold": 8229,
+    "revenue": 721584.27
+   },
+   {
+    "category_en": "housewares",
+    "items_sold": 6903,
+    "revenue": 625538.73
+   },
+   {
+    "category_en": "cool_stuff",
+    "items_sold": 3772,
+    "revenue": 619724.39
+   },
+   {
+    "category_en": "auto",
+    "items_sold": 4195,
+    "revenue": 585177.48
+   },
+   {
+    "category_en": "garden_tools",
+    "items_sold": 4323,
+    "revenue": 479650.06
+   }
+  ],
+  "n_rows": 10
+ },
+ "Q06": {
+  "level": "BEGINNER",
+  "area": "E. Geographic Analysis",
+  "question": "Which 10 customer states generate the most revenue?",
+  "explanation": "Group by customer_state; revenue share uses a subquery for the total.",
+  "file": "exploratory_analysis.sql",
+  "sql": "SELECT customer_state,\n       COUNT(DISTINCT order_id) AS orders,\n       ROUND(SUM(price), 2)     AS revenue,\n       ROUND(100.0 * SUM(price) / (SELECT SUM(price) FROM v_sales), 2) AS pct_of_revenue\nFROM v_sales\nGROUP BY customer_state\nORDER BY revenue DESC\nLIMIT 10;",
+  "columns": [
+   "customer_state",
+   "orders",
+   "revenue",
+   "pct_of_revenue"
+  ],
+  "rows": [
+   {
+    "customer_state": "SP",
+    "orders": 41021,
+    "revenue": 5150778.7,
+    "pct_of_revenue": 38.3
+   },
+   {
+    "customer_state": "RJ",
+    "orders": 12654,
+    "revenue": 1802436.24,
+    "pct_of_revenue": 13.4
+   },
+   {
+    "customer_state": "MG",
+    "orders": 11457,
+    "revenue": 1568855.98,
+    "pct_of_revenue": 11.66
+   },
+   {
+    "customer_state": "RS",
+    "orders": 5395,
+    "revenue": 739357.46,
+    "pct_of_revenue": 5.5
+   },
+   {
+    "customer_state": "PR",
+    "orders": 4962,
+    "revenue": 674867.55,
+    "pct_of_revenue": 5.02
+   },
+   {
+    "customer_state": "SC",
+    "orders": 3590,
+    "revenue": 516340.22,
+    "pct_of_revenue": 3.84
+   },
+   {
+    "customer_state": "BA",
+    "orders": 3340,
+    "revenue": 506214.78,
+    "pct_of_revenue": 3.76
+   },
+   {
+    "customer_state": "DF",
+    "orders": 2114,
+    "revenue": 299842.68,
+    "pct_of_revenue": 2.23
+   },
+   {
+    "customer_state": "GO",
+    "orders": 1990,
+    "revenue": 286886.07,
+    "pct_of_revenue": 2.13
+   },
+   {
+    "customer_state": "ES",
+    "orders": 2014,
+    "revenue": 272614.34,
+    "pct_of_revenue": 2.03
+   }
+  ],
+  "n_rows": 10
+ },
+ "Q07": {
+  "level": "BEGINNER",
+  "area": "B. Profitability (revenue quality)",
+  "question": "How do customers pay (payment-method mix by orders and value)?",
+  "explanation": "Uses each order's main payment method; WHERE excludes orders with no payment record.",
+  "file": "exploratory_analysis.sql",
+  "sql": "SELECT main_payment_type,\n       COUNT(*)                         AS orders,\n       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM v_orders WHERE main_payment_type IS NOT NULL), 2) AS pct_orders,\n       ROUND(AVG(payment_value), 2)     AS avg_payment_value\nFROM v_orders\nWHERE main_payment_type IS NOT NULL\nGROUP BY main_payment_type\nORDER BY orders DESC;",
+  "columns": [
+   "main_payment_type",
+   "orders",
+   "pct_orders",
+   "avg_payment_value"
+  ],
+  "rows": [
+   {
+    "main_payment_type": "credit_card",
+    "orders": 73888,
+    "pct_orders": 75.47,
+    "avg_payment_value": 166.59
+   },
+   {
+    "main_payment_type": "boleto",
+    "orders": 19477,
+    "pct_orders": 19.89,
+    "avg_payment_value": 144.65
+   },
+   {
+    "main_payment_type": "voucher",
+    "orders": 3028,
+    "pct_orders": 3.09,
+    "avg_payment_value": 114.93
+   },
+   {
+    "main_payment_type": "debit_card",
+    "orders": 1512,
+    "pct_orders": 1.54,
+    "avg_payment_value": 140.29
+   }
+  ],
+  "n_rows": 4
+ },
+ "Q08": {
+  "level": "BEGINNER",
+  "area": "C. Customer Analysis",
+  "question": "How satisfied are customers (distribution of review scores)?",
+  "explanation": "Counts orders per score 1-5 and shows each score's share.",
+  "file": "exploratory_analysis.sql",
+  "sql": "SELECT review_score,\n       COUNT(*) AS orders,\n       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM v_orders WHERE review_score IS NOT NULL), 2) AS pct\nFROM v_orders\nWHERE review_score IS NOT NULL\nGROUP BY review_score\nORDER BY review_score DESC;",
+  "columns": [
+   "review_score",
+   "orders",
+   "pct"
+  ],
+  "rows": [
+   {
+    "review_score": 5,
+    "orders": 56754,
+    "pct": 58.4
+   },
+   {
+    "review_score": 4,
+    "orders": 18942,
+    "pct": 19.49
+   },
+   {
+    "review_score": 3,
+    "orders": 8028,
+    "pct": 8.26
+   },
+   {
+    "review_score": 2,
+    "orders": 3037,
+    "pct": 3.13
+   },
+   {
+    "review_score": 1,
+    "orders": 10417,
+    "pct": 10.72
+   }
+  ],
+  "n_rows": 5
+ },
+ "Q09": {
+  "level": "INTERMEDIATE",
+  "area": "D. Product Analysis",
+  "question": "Which sizeable categories (100+ items) have the highest average selling price?",
+  "explanation": "HAVING filters grouped results (not rows) so tiny categories do not distort the ranking.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT category_en,\n       COUNT(*)              AS items_sold,\n       ROUND(AVG(price), 2)  AS avg_price,\n       ROUND(SUM(price), 2)  AS revenue\nFROM v_sales\nGROUP BY category_en\nHAVING COUNT(*) >= 100\nORDER BY avg_price DESC\nLIMIT 10;",
+  "columns": [
+   "category_en",
+   "items_sold",
+   "avg_price",
+   "revenue"
+  ],
+  "rows": [
+   {
+    "category_en": "computers",
+    "items_sold": 203,
+    "avg_price": 1098.34,
+    "revenue": 222963.13
+   },
+   {
+    "category_en": "home_appliances_2",
+    "items_sold": 235,
+    "avg_price": 470.85,
+    "revenue": 110649.74
+   },
+   {
+    "category_en": "agro_industry_and_commerce",
+    "items_sold": 212,
+    "avg_price": 342.12,
+    "revenue": 72530.47
+   },
+   {
+    "category_en": "musical_instruments",
+    "items_sold": 669,
+    "avg_price": 280.7,
+    "revenue": 187788.44
+   },
+   {
+    "category_en": "small_appliances",
+    "items_sold": 671,
+    "avg_price": 280.04,
+    "revenue": 187907.26
+   },
+   {
+    "category_en": "fixed_telephony",
+    "items_sold": 256,
+    "avg_price": 223.12,
+    "revenue": 57119.33
+   },
+   {
+    "category_en": "construction_tools_safety",
+    "items_sold": 189,
+    "avg_price": 209.47,
+    "revenue": 39589.02
+   },
+   {
+    "category_en": "watches_gifts",
+    "items_sold": 5965,
+    "avg_price": 200.31,
+    "revenue": 1194824.97
+   },
+   {
+    "category_en": "air_conditioning",
+    "items_sold": 285,
+    "avg_price": 186.02,
+    "revenue": 53016.07
+   },
+   {
+    "category_en": "furniture_bedroom",
+    "items_sold": 109,
+    "avg_price": 183.75,
+    "revenue": 20028.78
+   }
+  ],
+  "n_rows": 10
+ },
+ "Q10": {
+  "level": "INTERMEDIATE",
+  "area": "A. Sales Performance",
+  "question": "Which states have the highest average order value (states with 500+ orders)?",
+  "explanation": "Order-level AOV from v_orders; HAVING keeps statistically meaningful states only.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT customer_state,\n       COUNT(*)                   AS orders,\n       ROUND(AVG(items_value), 2) AS avg_order_value\nFROM v_orders\nGROUP BY customer_state\nHAVING COUNT(*) >= 500\nORDER BY avg_order_value DESC;",
+  "columns": [
+   "customer_state",
+   "orders",
+   "avg_order_value"
+  ],
+  "rows": [
+   {
+    "customer_state": "PB",
+    "orders": 530,
+    "avg_order_value": 216.65
+   },
+   {
+    "customer_state": "PA",
+    "orders": 965,
+    "avg_order_value": 184.18
+   },
+   {
+    "customer_state": "MT",
+    "orders": 900,
+    "avg_order_value": 173.32
+   },
+   {
+    "customer_state": "CE",
+    "orders": 1316,
+    "avg_order_value": 170.65
+   },
+   {
+    "customer_state": "MS",
+    "orders": 708,
+    "avg_order_value": 164.91
+   },
+   {
+    "customer_state": "MA",
+    "orders": 732,
+    "avg_order_value": 162.0
+   },
+   {
+    "customer_state": "PE",
+    "orders": 1636,
+    "avg_order_value": 159.15
+   },
+   {
+    "customer_state": "BA",
+    "orders": 3340,
+    "avg_order_value": 151.56
+   },
+   {
+    "customer_state": "GO",
+    "orders": 1990,
+    "avg_order_value": 144.16
+   },
+   {
+    "customer_state": "SC",
+    "orders": 3590,
+    "avg_order_value": 143.83
+   },
+   {
+    "customer_state": "RJ",
+    "orders": 12654,
+    "avg_order_value": 142.44
+   },
+   {
+    "customer_state": "DF",
+    "orders": 2114,
+    "avg_order_value": 141.84
+   },
+   {
+    "customer_state": "RS",
+    "orders": 5395,
+    "avg_order_value": 137.04
+   },
+   {
+    "customer_state": "MG",
+    "orders": 11457,
+    "avg_order_value": 136.93
+   },
+   {
+    "customer_state": "PR",
+    "orders": 4962,
+    "avg_order_value": 136.01
+   },
+   {
+    "customer_state": "ES",
+    "orders": 2014,
+    "avg_order_value": 135.36
+   },
+   {
+    "customer_state": "SP",
+    "orders": 41021,
+    "avg_order_value": 125.56
+   }
+  ],
+  "n_rows": 17
+ },
+ "Q11": {
+  "level": "INTERMEDIATE",
+  "area": "B. Profitability (revenue quality)",
+  "question": "In which categories does freight eat the largest share of the item price?",
+  "explanation": "freight / price ratio per category (200+ items) - a proxy for margin pressure because cost data is not in the dataset.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT category_en,\n       COUNT(*)                                        AS items_sold,\n       ROUND(AVG(price), 2)                            AS avg_price,\n       ROUND(AVG(freight_value), 2)                    AS avg_freight,\n       ROUND(100.0 * SUM(freight_value) / SUM(price), 2) AS freight_pct_of_price\nFROM v_sales\nGROUP BY category_en\nHAVING COUNT(*) >= 200\nORDER BY freight_pct_of_price DESC\nLIMIT 10;",
+  "columns": [
+   "category_en",
+   "items_sold",
+   "avg_price",
+   "avg_freight",
+   "freight_pct_of_price"
+  ],
+  "rows": [
+   {
+    "category_en": "food_drink",
+    "items_sold": 276,
+    "avg_price": 54.78,
+    "avg_freight": 16.26,
+    "freight_pct_of_price": 29.69
+   },
+   {
+    "category_en": "electronics",
+    "items_sold": 2754,
+    "avg_price": 57.0,
+    "avg_freight": 16.82,
+    "freight_pct_of_price": 29.51
+   },
+   {
+    "category_en": "furniture_living_room",
+    "items_sold": 501,
+    "avg_price": 137.0,
+    "avg_freight": 35.77,
+    "freight_pct_of_price": 26.11
+   },
+   {
+    "category_en": "kitchen_dining_laundry_garden_furniture",
+    "items_sold": 278,
+    "avg_price": 165.2,
+    "avg_freight": 42.5,
+    "freight_pct_of_price": 25.72
+   },
+   {
+    "category_en": "drinks",
+    "items_sold": 378,
+    "avg_price": 59.2,
+    "avg_freight": 15.14,
+    "freight_pct_of_price": 25.57
+   },
+   {
+    "category_en": "office_furniture",
+    "items_sold": 1684,
+    "avg_price": 161.69,
+    "avg_freight": 40.5,
+    "freight_pct_of_price": 25.05
+   },
+   {
+    "category_en": "food",
+    "items_sold": 508,
+    "avg_price": 57.41,
+    "avg_freight": 14.25,
+    "freight_pct_of_price": 24.81
+   },
+   {
+    "category_en": "furniture_decor",
+    "items_sold": 8229,
+    "avg_price": 87.69,
+    "avg_freight": 20.76,
+    "freight_pct_of_price": 23.68
+   },
+   {
+    "category_en": "housewares",
+    "items_sold": 6903,
+    "avg_price": 90.62,
+    "avg_freight": 21.0,
+    "freight_pct_of_price": 23.17
+   },
+   {
+    "category_en": "books_technical",
+    "items_sold": 266,
+    "avg_price": 70.79,
+    "avg_freight": 15.98,
+    "freight_pct_of_price": 22.57
+   }
+  ],
+  "n_rows": 10
+ },
+ "Q12": {
+  "level": "INTERMEDIATE",
+  "area": "G. Operational Performance",
+  "question": "Which states have the slowest deliveries and highest late rates?",
+  "explanation": "CASE-free aggregate on v_delivered; is_late is a 0/1 flag so AVG x 100 = late %.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT customer_state,\n       COUNT(*)                       AS delivered_orders,\n       ROUND(AVG(delivery_days), 1)   AS avg_delivery_days,\n       ROUND(100.0 * AVG(is_late), 2) AS late_rate_pct\nFROM v_delivered\nGROUP BY customer_state\nHAVING COUNT(*) >= 300\nORDER BY avg_delivery_days DESC\nLIMIT 10;",
+  "columns": [
+   "customer_state",
+   "delivered_orders",
+   "avg_delivery_days",
+   "late_rate_pct"
+  ],
+  "rows": [
+   {
+    "customer_state": "AL",
+    "delivered_orders": 396,
+    "avg_delivery_days": 24.5,
+    "late_rate_pct": 23.99
+   },
+   {
+    "customer_state": "PA",
+    "delivered_orders": 942,
+    "avg_delivery_days": 23.8,
+    "late_rate_pct": 12.42
+   },
+   {
+    "customer_state": "MA",
+    "delivered_orders": 713,
+    "avg_delivery_days": 21.5,
+    "late_rate_pct": 19.64
+   },
+   {
+    "customer_state": "SE",
+    "delivered_orders": 332,
+    "avg_delivery_days": 21.4,
+    "late_rate_pct": 15.36
+   },
+   {
+    "customer_state": "CE",
+    "delivered_orders": 1273,
+    "avg_delivery_days": 21.2,
+    "late_rate_pct": 15.4
+   },
+   {
+    "customer_state": "PB",
+    "delivered_orders": 516,
+    "avg_delivery_days": 20.4,
+    "late_rate_pct": 11.05
+   },
+   {
+    "customer_state": "PI",
+    "delivered_orders": 475,
+    "avg_delivery_days": 19.4,
+    "late_rate_pct": 16.0
+   },
+   {
+    "customer_state": "BA",
+    "delivered_orders": 3253,
+    "avg_delivery_days": 19.3,
+    "late_rate_pct": 14.05
+   },
+   {
+    "customer_state": "RN",
+    "delivered_orders": 470,
+    "avg_delivery_days": 19.2,
+    "late_rate_pct": 10.85
+   },
+   {
+    "customer_state": "PE",
+    "delivered_orders": 1587,
+    "avg_delivery_days": 18.4,
+    "late_rate_pct": 10.84
+   }
+  ],
+  "n_rows": 10
+ },
+ "Q13": {
+  "level": "INTERMEDIATE",
+  "area": "C. Customer Analysis",
+  "question": "How much does late delivery hurt the review score?",
+  "explanation": "CASE WHEN splits delivered orders into on-time vs late, then compares average score and share of 1-2 star reviews.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT CASE WHEN is_late = 1 THEN 'Late' ELSE 'On time' END AS delivery_outcome,\n       COUNT(*)                                         AS orders,\n       ROUND(AVG(review_score), 2)                      AS avg_review_score,\n       ROUND(100.0 * AVG(CASE WHEN review_score <= 2 THEN 1.0 ELSE 0 END), 2) AS pct_low_reviews\nFROM v_delivered\nWHERE review_score IS NOT NULL\nGROUP BY delivery_outcome;",
+  "columns": [
+   "delivery_outcome",
+   "orders",
+   "avg_review_score",
+   "pct_low_reviews"
+  ],
+  "rows": [
+   {
+    "delivery_outcome": "Late",
+    "orders": 7658,
+    "avg_review_score": 2.57,
+    "pct_low_reviews": 54.06
+   },
+   {
+    "delivery_outcome": "On time",
+    "orders": 87902,
+    "avg_review_score": 4.29,
+    "pct_low_reviews": 9.2
+   }
+  ],
+  "n_rows": 2
+ },
+ "Q14": {
+  "level": "INTERMEDIATE",
+  "area": "A. Sales Performance",
+  "question": "How concentrated is revenue among the top 10 sellers?",
+  "explanation": "JOIN to dim_sellers; share computed with a scalar subquery.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT s.seller_id, d.seller_state,\n       COUNT(DISTINCT s.order_id) AS orders,\n       ROUND(SUM(s.price), 2)     AS revenue,\n       ROUND(100.0 * SUM(s.price) / (SELECT SUM(price) FROM v_sales), 2) AS pct_of_total\nFROM v_sales s\nJOIN dim_sellers d ON d.seller_id = s.seller_id\nGROUP BY s.seller_id, d.seller_state\nORDER BY revenue DESC\nLIMIT 10;",
+  "columns": [
+   "seller_id",
+   "seller_state",
+   "orders",
+   "revenue",
+   "pct_of_total"
+  ],
+  "rows": [
+   {
+    "seller_id": "4869f7a5dfa277a7dca6462dcf3b52b2",
+    "seller_state": "SP",
+    "orders": 1131,
+    "revenue": 229237.63,
+    "pct_of_total": 1.7
+   },
+   {
+    "seller_id": "53243585a1d6dc2643021fd1853d8905",
+    "seller_state": "BA",
+    "orders": 358,
+    "revenue": 222776.05,
+    "pct_of_total": 1.66
+   },
+   {
+    "seller_id": "4a3ca9315b744ce9f8e9374361493884",
+    "seller_state": "SP",
+    "orders": 1804,
+    "revenue": 200326.12,
+    "pct_of_total": 1.49
+   },
+   {
+    "seller_id": "fa1c13f2614d7b5c4749cbc52fecda94",
+    "seller_state": "SP",
+    "orders": 584,
+    "revenue": 192842.13,
+    "pct_of_total": 1.43
+   },
+   {
+    "seller_id": "7c67e1448b00f6e969d365cea6b010ab",
+    "seller_state": "SP",
+    "orders": 982,
+    "revenue": 187923.89,
+    "pct_of_total": 1.4
+   },
+   {
+    "seller_id": "7e93a43ef30c4f03f38b393420bc753a",
+    "seller_state": "SP",
+    "orders": 331,
+    "revenue": 171184.88,
+    "pct_of_total": 1.27
+   },
+   {
+    "seller_id": "da8622b14eb17ae2831f4ac5b9dab84a",
+    "seller_state": "SP",
+    "orders": 1314,
+    "revenue": 160236.57,
+    "pct_of_total": 1.19
+   },
+   {
+    "seller_id": "7a67c85e85bb2ce8582c35f2203ad736",
+    "seller_state": "SP",
+    "orders": 1159,
+    "revenue": 141715.54,
+    "pct_of_total": 1.05
+   },
+   {
+    "seller_id": "1025f0e2d44d7041d6cf58b6550e0bfa",
+    "seller_state": "SP",
+    "orders": 915,
+    "revenue": 138968.55,
+    "pct_of_total": 1.03
+   },
+   {
+    "seller_id": "955fee9216a65b617aa5c0531780ce60",
+    "seller_state": "SP",
+    "orders": 1286,
+    "revenue": 135159.7,
+    "pct_of_total": 1.0
+   }
+  ],
+  "n_rows": 10
+ },
+ "Q15": {
+  "level": "INTERMEDIATE",
+  "area": "A. Sales Performance",
+  "question": "Which order-value bands drive volume vs. revenue?",
+  "explanation": "CASE WHEN bins orders; window SUM() OVER () gives each band's share of the total.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT band,\n       COUNT(*)                                            AS orders,\n       ROUND(SUM(items_value), 2)                          AS revenue,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2)  AS pct_orders,\n       ROUND(100.0 * SUM(items_value) / SUM(SUM(items_value)) OVER (), 2) AS pct_revenue\nFROM (SELECT items_value,\n             CASE WHEN items_value <  50  THEN '1. < 50'\n                  WHEN items_value < 100  THEN '2. 50-99'\n                  WHEN items_value < 200  THEN '3. 100-199'\n                  WHEN items_value < 500  THEN '4. 200-499'\n                  ELSE                         '5. 500+' END AS band\n      FROM v_orders)\nGROUP BY band\nORDER BY band;",
+  "columns": [
+   "band",
+   "orders",
+   "revenue",
+   "pct_orders",
+   "pct_revenue"
+  ],
+  "rows": [
+   {
+    "band": "1. < 50",
+    "orders": 29173,
+    "revenue": 928260.44,
+    "pct_orders": 29.8,
+    "pct_revenue": 6.9
+   },
+   {
+    "band": "2. 50-99",
+    "orders": 28113,
+    "revenue": 2120585.09,
+    "pct_orders": 28.71,
+    "pct_revenue": 15.77
+   },
+   {
+    "band": "3. 100-199",
+    "orders": 25689,
+    "revenue": 3690988.78,
+    "pct_orders": 26.24,
+    "pct_revenue": 27.44
+   },
+   {
+    "band": "4. 200-499",
+    "orders": 11343,
+    "revenue": 3378731.87,
+    "pct_orders": 11.59,
+    "pct_revenue": 25.12
+   },
+   {
+    "band": "5. 500+",
+    "orders": 3587,
+    "revenue": 3330963.5,
+    "pct_orders": 3.66,
+    "pct_revenue": 24.77
+   }
+  ],
+  "n_rows": 5
+ },
+ "Q16": {
+  "level": "INTERMEDIATE",
+  "area": "B. Profitability (revenue quality)",
+  "question": "How are credit-card orders split by number of installments, and does AOV rise with installments?",
+  "explanation": "Bucketed installments via CASE; compares order count and average payment value.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT CASE WHEN max_installments = 1 THEN '1 (pay in full)'\n            WHEN max_installments BETWEEN 2 AND 3 THEN '2-3'\n            WHEN max_installments BETWEEN 4 AND 6 THEN '4-6'\n            WHEN max_installments BETWEEN 7 AND 10 THEN '7-10'\n            ELSE '11+' END AS installment_bucket,\n       COUNT(*)                     AS orders,\n       ROUND(AVG(payment_value), 2) AS avg_payment_value\nFROM v_orders\nWHERE main_payment_type = 'credit_card'\n  AND max_installments >= 1          -- 2 source rows record 0 installments (invalid); excluded\nGROUP BY installment_bucket\nORDER BY MIN(max_installments);",
+  "columns": [
+   "installment_bucket",
+   "orders",
+   "avg_payment_value"
+  ],
+  "rows": [
+   {
+    "installment_bucket": "1 (pay in full)",
+    "orders": 23673,
+    "avg_payment_value": 100.8
+   },
+   {
+    "installment_bucket": "2-3",
+    "orders": 22344,
+    "avg_payment_value": 135.26
+   },
+   {
+    "installment_bucket": "4-6",
+    "orders": 15921,
+    "avg_payment_value": 182.11
+   },
+   {
+    "installment_bucket": "7-10",
+    "orders": 11612,
+    "avg_payment_value": 334.05
+   },
+   {
+    "installment_bucket": "11+",
+    "orders": 336,
+    "avg_payment_value": 362.25
+   }
+  ],
+  "n_rows": 5
+ },
+ "Q17": {
+  "level": "INTERMEDIATE",
+  "area": "F. Time Analysis",
+  "question": "On which weekday do customers order most?",
+  "explanation": "STRFTIME('%w') extracts weekday number (0=Sunday); CASE labels it.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT CASE STRFTIME('%w', purchase_date)\n            WHEN '0' THEN 'Sun' WHEN '1' THEN 'Mon' WHEN '2' THEN 'Tue' WHEN '3' THEN 'Wed'\n            WHEN '4' THEN 'Thu' WHEN '5' THEN 'Fri' ELSE 'Sat' END AS weekday,\n       COUNT(*)                   AS orders,\n       ROUND(AVG(items_value), 2) AS avg_order_value\nFROM v_orders\nGROUP BY STRFTIME('%w', purchase_date)\nORDER BY STRFTIME('%w', purchase_date);",
+  "columns": [
+   "weekday",
+   "orders",
+   "avg_order_value"
+  ],
+  "rows": [
+   {
+    "weekday": "Sun",
+    "orders": 11808,
+    "avg_order_value": 133.31
+   },
+   {
+    "weekday": "Mon",
+    "orders": 15933,
+    "avg_order_value": 138.43
+   },
+   {
+    "weekday": "Tue",
+    "orders": 15700,
+    "avg_order_value": 137.19
+   },
+   {
+    "weekday": "Wed",
+    "orders": 15311,
+    "avg_order_value": 136.69
+   },
+   {
+    "weekday": "Thu",
+    "orders": 14524,
+    "avg_order_value": 136.99
+   },
+   {
+    "weekday": "Fri",
+    "orders": 13904,
+    "avg_order_value": 139.89
+   },
+   {
+    "weekday": "Sat",
+    "orders": 10725,
+    "avg_order_value": 138.77
+   }
+  ],
+  "n_rows": 7
+ },
+ "Q18": {
+  "level": "INTERMEDIATE",
+  "area": "C. Customer Analysis",
+  "question": "What share of customers buy more than once, and how much revenue do they bring?",
+  "explanation": "CTE counts valid orders per real person (customer_unique_id, NOT customer_id); outer query segments them.",
+  "file": "business_analysis.sql",
+  "sql": "WITH per_customer AS (\n    SELECT customer_unique_id,\n           COUNT(*)           AS orders,\n           SUM(items_value)   AS revenue\n    FROM v_orders\n    GROUP BY customer_unique_id\n)\nSELECT CASE WHEN orders = 1 THEN 'One-time' ELSE 'Repeat (2+)' END AS segment,\n       COUNT(*)                                          AS customers,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_customers,\n       ROUND(SUM(revenue), 2)                            AS revenue,\n       ROUND(100.0 * SUM(revenue) / SUM(SUM(revenue)) OVER (), 2) AS pct_revenue\nFROM per_customer\nGROUP BY segment;",
+  "columns": [
+   "segment",
+   "customers",
+   "pct_customers",
+   "revenue",
+   "pct_revenue"
+  ],
+  "rows": [
+   {
+    "segment": "One-time",
+    "customers": 91829,
+    "pct_customers": 96.97,
+    "revenue": 12702404.96,
+    "pct_revenue": 94.44
+   },
+   {
+    "segment": "Repeat (2+)",
+    "customers": 2874,
+    "pct_customers": 3.03,
+    "revenue": 747124.72,
+    "pct_revenue": 5.56
+   }
+  ],
+  "n_rows": 2
+ },
+ "Q19": {
+  "level": "ADVANCED",
+  "area": "F. Time Analysis",
+  "question": "What is the month-over-month revenue growth?",
+  "explanation": "CTE aggregates monthly revenue; LAG() window fetches the previous month for the growth %.",
+  "file": "business_analysis.sql",
+  "sql": "WITH monthly AS (\n    SELECT purchase_month, SUM(price) AS revenue FROM v_sales GROUP BY purchase_month\n)\nSELECT purchase_month,\n       ROUND(revenue, 2) AS revenue,\n       ROUND(LAG(revenue) OVER (ORDER BY purchase_month), 2) AS prev_month_revenue,\n       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY purchase_month))\n             / LAG(revenue) OVER (ORDER BY purchase_month), 1) AS mom_growth_pct\nFROM monthly\nORDER BY purchase_month;",
+  "columns": [
+   "purchase_month",
+   "revenue",
+   "prev_month_revenue",
+   "mom_growth_pct"
+  ],
+  "rows": [
+   {
+    "purchase_month": "2017-01",
+    "revenue": 120098.27,
+    "prev_month_revenue": null,
+    "mom_growth_pct": null
+   },
+   {
+    "purchase_month": "2017-02",
+    "revenue": 244959.35,
+    "prev_month_revenue": 120098.27,
+    "mom_growth_pct": 104.0
+   },
+   {
+    "purchase_month": "2017-03",
+    "revenue": 368341.32,
+    "prev_month_revenue": 244959.35,
+    "mom_growth_pct": 50.4
+   },
+   {
+    "purchase_month": "2017-04",
+    "revenue": 353842.98,
+    "prev_month_revenue": 368341.32,
+    "mom_growth_pct": -3.9
+   },
+   {
+    "purchase_month": "2017-05",
+    "revenue": 503159.19,
+    "prev_month_revenue": 353842.98,
+    "mom_growth_pct": 42.2
+   },
+   {
+    "purchase_month": "2017-06",
+    "revenue": 429916.61,
+    "prev_month_revenue": 503159.19,
+    "mom_growth_pct": -14.6
+   },
+   {
+    "purchase_month": "2017-07",
+    "revenue": 492287.3,
+    "prev_month_revenue": 429916.61,
+    "mom_growth_pct": 14.5
+   },
+   {
+    "purchase_month": "2017-08",
+    "revenue": 568245.79,
+    "prev_month_revenue": 492287.3,
+    "mom_growth_pct": 15.4
+   },
+   {
+    "purchase_month": "2017-09",
+    "revenue": 621415.91,
+    "prev_month_revenue": 568245.79,
+    "mom_growth_pct": 9.4
+   },
+   {
+    "purchase_month": "2017-10",
+    "revenue": 660179.62,
+    "prev_month_revenue": 621415.91,
+    "mom_growth_pct": 6.2
+   },
+   {
+    "purchase_month": "2017-11",
+    "revenue": 1003862.14,
+    "prev_month_revenue": 660179.62,
+    "mom_growth_pct": 52.1
+   },
+   {
+    "purchase_month": "2017-12",
+    "revenue": 742183.79,
+    "prev_month_revenue": 1003862.14,
+    "mom_growth_pct": -26.1
+   },
+   {
+    "purchase_month": "2018-01",
+    "revenue": 945456.29,
+    "prev_month_revenue": 742183.79,
+    "mom_growth_pct": 27.4
+   },
+   {
+    "purchase_month": "2018-02",
+    "revenue": 837895.43,
+    "prev_month_revenue": 945456.29,
+    "mom_growth_pct": -11.4
+   },
+   {
+    "purchase_month": "2018-03",
+    "revenue": 981051.06,
+    "prev_month_revenue": 837895.43,
+    "mom_growth_pct": 17.1
+   },
+   {
+    "purchase_month": "2018-04",
+    "revenue": 993592.98,
+    "prev_month_revenue": 981051.06,
+    "mom_growth_pct": 1.3
+   },
+   {
+    "purchase_month": "2018-05",
+    "revenue": 992871.75,
+    "prev_month_revenue": 993592.98,
+    "mom_growth_pct": -0.1
+   },
+   {
+    "purchase_month": "2018-06",
+    "revenue": 863265.53,
+    "prev_month_revenue": 992871.75,
+    "mom_growth_pct": -13.1
+   },
+   {
+    "purchase_month": "2018-07",
+    "revenue": 878044.27,
+    "prev_month_revenue": 863265.53,
+    "mom_growth_pct": 1.7
+   },
+   {
+    "purchase_month": "2018-08",
+    "revenue": 848860.1,
+    "prev_month_revenue": 878044.27,
+    "mom_growth_pct": -3.3
+   }
+  ],
+  "n_rows": 20
+ },
+ "Q20": {
+  "level": "ADVANCED",
+  "area": "F. Time Analysis",
+  "question": "What are cumulative revenue and the 3-month moving average (to smooth seasonality)?",
+  "explanation": "Running SUM and a ROWS BETWEEN 2 PRECEDING window frame.",
+  "file": "business_analysis.sql",
+  "sql": "WITH monthly AS (\n    SELECT purchase_month, SUM(price) AS revenue FROM v_sales GROUP BY purchase_month\n)\nSELECT purchase_month,\n       ROUND(revenue, 2) AS revenue,\n       ROUND(SUM(revenue) OVER (ORDER BY purchase_month), 2) AS cumulative_revenue,\n       ROUND(AVG(revenue) OVER (ORDER BY purchase_month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg_3m\nFROM monthly\nORDER BY purchase_month;",
+  "columns": [
+   "purchase_month",
+   "revenue",
+   "cumulative_revenue",
+   "moving_avg_3m"
+  ],
+  "rows": [
+   {
+    "purchase_month": "2017-01",
+    "revenue": 120098.27,
+    "cumulative_revenue": 120098.27,
+    "moving_avg_3m": 120098.27
+   },
+   {
+    "purchase_month": "2017-02",
+    "revenue": 244959.35,
+    "cumulative_revenue": 365057.62,
+    "moving_avg_3m": 182528.81
+   },
+   {
+    "purchase_month": "2017-03",
+    "revenue": 368341.32,
+    "cumulative_revenue": 733398.94,
+    "moving_avg_3m": 244466.31
+   },
+   {
+    "purchase_month": "2017-04",
+    "revenue": 353842.98,
+    "cumulative_revenue": 1087241.92,
+    "moving_avg_3m": 322381.22
+   },
+   {
+    "purchase_month": "2017-05",
+    "revenue": 503159.19,
+    "cumulative_revenue": 1590401.11,
+    "moving_avg_3m": 408447.83
+   },
+   {
+    "purchase_month": "2017-06",
+    "revenue": 429916.61,
+    "cumulative_revenue": 2020317.72,
+    "moving_avg_3m": 428972.93
+   },
+   {
+    "purchase_month": "2017-07",
+    "revenue": 492287.3,
+    "cumulative_revenue": 2512605.02,
+    "moving_avg_3m": 475121.03
+   },
+   {
+    "purchase_month": "2017-08",
+    "revenue": 568245.79,
+    "cumulative_revenue": 3080850.81,
+    "moving_avg_3m": 496816.57
+   },
+   {
+    "purchase_month": "2017-09",
+    "revenue": 621415.91,
+    "cumulative_revenue": 3702266.72,
+    "moving_avg_3m": 560649.67
+   },
+   {
+    "purchase_month": "2017-10",
+    "revenue": 660179.62,
+    "cumulative_revenue": 4362446.34,
+    "moving_avg_3m": 616613.77
+   },
+   {
+    "purchase_month": "2017-11",
+    "revenue": 1003862.14,
+    "cumulative_revenue": 5366308.48,
+    "moving_avg_3m": 761819.22
+   },
+   {
+    "purchase_month": "2017-12",
+    "revenue": 742183.79,
+    "cumulative_revenue": 6108492.27,
+    "moving_avg_3m": 802075.18
+   },
+   {
+    "purchase_month": "2018-01",
+    "revenue": 945456.29,
+    "cumulative_revenue": 7053948.56,
+    "moving_avg_3m": 897167.41
+   },
+   {
+    "purchase_month": "2018-02",
+    "revenue": 837895.43,
+    "cumulative_revenue": 7891843.99,
+    "moving_avg_3m": 841845.17
+   },
+   {
+    "purchase_month": "2018-03",
+    "revenue": 981051.06,
+    "cumulative_revenue": 8872895.05,
+    "moving_avg_3m": 921467.59
+   },
+   {
+    "purchase_month": "2018-04",
+    "revenue": 993592.98,
+    "cumulative_revenue": 9866488.03,
+    "moving_avg_3m": 937513.16
+   },
+   {
+    "purchase_month": "2018-05",
+    "revenue": 992871.75,
+    "cumulative_revenue": 10859359.78,
+    "moving_avg_3m": 989171.93
+   },
+   {
+    "purchase_month": "2018-06",
+    "revenue": 863265.53,
+    "cumulative_revenue": 11722625.31,
+    "moving_avg_3m": 949910.09
+   },
+   {
+    "purchase_month": "2018-07",
+    "revenue": 878044.27,
+    "cumulative_revenue": 12600669.58,
+    "moving_avg_3m": 911393.85
+   },
+   {
+    "purchase_month": "2018-08",
+    "revenue": 848860.1,
+    "cumulative_revenue": 13449529.68,
+    "moving_avg_3m": 863389.97
+   }
+  ],
+  "n_rows": 20
+ },
+ "Q21": {
+  "level": "ADVANCED",
+  "area": "D. Product Analysis",
+  "question": "What are the top 3 categories by revenue in each year, and how did the ranking change?",
+  "explanation": "RANK() OVER (PARTITION BY year) inside a CTE, then filter rank <= 3.",
+  "file": "business_analysis.sql",
+  "sql": "WITH cat_year AS (\n    SELECT purchase_year, category_en, SUM(price) AS revenue\n    FROM v_sales GROUP BY purchase_year, category_en\n), ranked AS (\n    SELECT *, RANK() OVER (PARTITION BY purchase_year ORDER BY revenue DESC) AS rnk FROM cat_year\n)\nSELECT purchase_year, rnk AS rank, category_en, ROUND(revenue, 2) AS revenue\nFROM ranked WHERE rnk <= 3\nORDER BY purchase_year, rnk;",
+  "columns": [
+   "purchase_year",
+   "rank",
+   "category_en",
+   "revenue"
+  ],
+  "rows": [
+   {
+    "purchase_year": 2017,
+    "rank": 1,
+    "category_en": "bed_bath_table",
+    "revenue": 497970.94
+   },
+   {
+    "purchase_year": 2017,
+    "rank": 2,
+    "category_en": "watches_gifts",
+    "revenue": 486519.02
+   },
+   {
+    "purchase_year": 2017,
+    "rank": 3,
+    "category_en": "health_beauty",
+    "revenue": 481142.73
+   },
+   {
+    "purchase_year": 2018,
+    "rank": 1,
+    "category_en": "health_beauty",
+    "revenue": 770002.81
+   },
+   {
+    "purchase_year": 2018,
+    "rank": 2,
+    "category_en": "watches_gifts",
+    "revenue": 708305.95
+   },
+   {
+    "purchase_year": 2018,
+    "rank": 3,
+    "category_en": "bed_bath_table",
+    "revenue": 537514.13
+   }
+  ],
+  "n_rows": 6
+ },
+ "Q22": {
+  "level": "ADVANCED",
+  "area": "D. Product Analysis",
+  "question": "How many categories make up 80% of revenue (Pareto analysis)?",
+  "explanation": "Cumulative share via SUM() OVER (ORDER BY revenue DESC); outer query counts rows until 80%.",
+  "file": "business_analysis.sql",
+  "sql": "WITH cat AS (\n    SELECT category_en, SUM(price) AS revenue FROM v_sales GROUP BY category_en\n), cum AS (\n    SELECT category_en, revenue,\n           100.0 * SUM(revenue) OVER (ORDER BY revenue DESC) / SUM(revenue) OVER () AS cum_pct,\n           ROW_NUMBER() OVER (ORDER BY revenue DESC) AS rn\n    FROM cat\n)\nSELECT (SELECT COUNT(*) FROM cat)                              AS total_categories,\n       (SELECT MIN(rn) FROM cum WHERE cum_pct >= 80)           AS categories_for_80pct_revenue,\n       ROUND((SELECT cum_pct FROM cum WHERE rn = 10), 2)       AS top10_cum_pct;",
+  "columns": [
+   "total_categories",
+   "categories_for_80pct_revenue",
+   "top10_cum_pct"
+  ],
+  "rows": [
+   {
+    "total_categories": 74,
+    "categories_for_80pct_revenue": 18,
+    "top10_cum_pct": 62.41
+   }
+  ],
+  "n_rows": 1
+ },
+ "Q23": {
+  "level": "ADVANCED",
+  "area": "G. Operational Performance",
+  "question": "How do seller revenue quartiles compare on review score and late rate (sellers with 30+ orders)?",
+  "explanation": "NTILE(4) assigns revenue quartiles; outer query compares service quality across quartiles.",
+  "file": "business_analysis.sql",
+  "sql": "WITH seller_stats AS (\n    SELECT s.seller_id,\n           COUNT(DISTINCT s.order_id)     AS orders,\n           SUM(s.price)                   AS revenue,\n           AVG(s.review_score)            AS avg_score,\n           AVG(s.is_late)                 AS late_rate\n    FROM v_sales s\n    WHERE s.delivery_days IS NOT NULL\n    GROUP BY s.seller_id\n    HAVING COUNT(DISTINCT s.order_id) >= 30\n), q AS (\n    SELECT *, NTILE(4) OVER (ORDER BY revenue DESC) AS revenue_quartile FROM seller_stats\n)\nSELECT revenue_quartile,\n       COUNT(*)                         AS sellers,\n       ROUND(SUM(revenue), 2)           AS revenue,\n       ROUND(AVG(avg_score), 2)         AS avg_review_score,\n       ROUND(100.0 * AVG(late_rate), 2) AS avg_late_rate_pct\nFROM q GROUP BY revenue_quartile ORDER BY revenue_quartile;",
+  "columns": [
+   "revenue_quartile",
+   "sellers",
+   "revenue",
+   "avg_review_score",
+   "avg_late_rate_pct"
+  ],
+  "rows": [
+   {
+    "revenue_quartile": 1,
+    "sellers": 157,
+    "revenue": 7075621.98,
+    "avg_review_score": 4.11,
+    "avg_late_rate_pct": 7.87
+   },
+   {
+    "revenue_quartile": 2,
+    "sellers": 156,
+    "revenue": 1712260.38,
+    "avg_review_score": 4.08,
+    "avg_late_rate_pct": 7.43
+   },
+   {
+    "revenue_quartile": 3,
+    "sellers": 156,
+    "revenue": 926879.08,
+    "avg_review_score": 4.14,
+    "avg_late_rate_pct": 7.61
+   },
+   {
+    "revenue_quartile": 4,
+    "sellers": 156,
+    "revenue": 454852.33,
+    "avg_review_score": 4.15,
+    "avg_late_rate_pct": 7.86
+   }
+  ],
+  "n_rows": 4
+ },
+ "Q24": {
+  "level": "ADVANCED",
+  "area": "C. Customer Analysis",
+  "question": "Which first-purchase quarter cohorts came back to buy again?",
+  "explanation": "CTE finds each customer's first order date; a second CTE counts their orders; cohorts are grouped by first-purchase quarter.",
+  "file": "business_analysis.sql",
+  "sql": "WITH first_order AS (\n    SELECT customer_unique_id, MIN(purchase_date) AS first_date, COUNT(*) AS orders\n    FROM v_orders GROUP BY customer_unique_id\n)\nSELECT STRFTIME('%Y', first_date) || '-Q' || ((CAST(STRFTIME('%m', first_date) AS INTEGER) + 2) / 3) AS cohort,\n       COUNT(*)                                            AS customers,\n       SUM(CASE WHEN orders > 1 THEN 1 ELSE 0 END)         AS repeat_customers,\n       ROUND(100.0 * SUM(CASE WHEN orders > 1 THEN 1 ELSE 0 END) / COUNT(*), 2) AS repeat_rate_pct\nFROM first_order\nGROUP BY cohort\nORDER BY cohort;",
+  "columns": [
+   "cohort",
+   "customers",
+   "repeat_customers",
+   "repeat_rate_pct"
+  ],
+  "rows": [
+   {
+    "cohort": "2017-Q1",
+    "customers": 5014,
+    "repeat_customers": 254,
+    "repeat_rate_pct": 5.07
+   },
+   {
+    "cohort": "2017-Q2",
+    "customers": 8969,
+    "repeat_customers": 462,
+    "repeat_rate_pct": 5.15
+   },
+   {
+    "cohort": "2017-Q3",
+    "customers": 12029,
+    "repeat_customers": 563,
+    "repeat_rate_pct": 4.68
+   },
+   {
+    "cohort": "2017-Q4",
+    "customers": 17018,
+    "repeat_customers": 540,
+    "repeat_rate_pct": 3.17
+   },
+   {
+    "cohort": "2018-Q1",
+    "customers": 20240,
+    "repeat_customers": 617,
+    "repeat_rate_pct": 3.05
+   },
+   {
+    "cohort": "2018-Q2",
+    "customers": 19207,
+    "repeat_customers": 315,
+    "repeat_rate_pct": 1.64
+   },
+   {
+    "cohort": "2018-Q3",
+    "customers": 12226,
+    "repeat_customers": 123,
+    "repeat_rate_pct": 1.01
+   }
+  ],
+  "n_rows": 7
+ },
+ "Q25": {
+  "level": "ADVANCED",
+  "area": "E. Geographic Analysis",
+  "question": "Do same-state shipments cost less and arrive faster than cross-state shipments?",
+  "explanation": "JOIN items to sellers' state, CASE flags same-state, then compare freight, delivery time and late rate.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT CASE WHEN customer_state = seller_state THEN 'Same state' ELSE 'Cross-state' END AS route_type,\n       COUNT(*)                           AS items,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_items,\n       ROUND(AVG(freight_value), 2)       AS avg_freight,\n       ROUND(AVG(delivery_days), 1)       AS avg_delivery_days,\n       ROUND(100.0 * AVG(is_late), 2)     AS late_rate_pct\nFROM v_sales\nWHERE delivery_days IS NOT NULL AND seller_state IS NOT NULL\nGROUP BY route_type;",
+  "columns": [
+   "route_type",
+   "items",
+   "pct_items",
+   "avg_freight",
+   "avg_delivery_days",
+   "late_rate_pct"
+  ],
+  "rows": [
+   {
+    "route_type": "Cross-state",
+    "items": 70107,
+    "pct_items": 63.81,
+    "avg_freight": 23.64,
+    "avg_delivery_days": 15.0,
+    "late_rate_pct": 9.02
+   },
+   {
+    "route_type": "Same state",
+    "items": 39765,
+    "pct_items": 36.19,
+    "avg_freight": 13.45,
+    "avg_delivery_days": 7.9,
+    "late_rate_pct": 5.99
+   }
+  ],
+  "n_rows": 2
+ },
+ "Q26": {
+  "level": "ADVANCED",
+  "area": "C. Customer Analysis",
+  "question": "How does the size of the delivery delay change the review score?",
+  "explanation": "CASE buckets delay_days (negative = early); average score per bucket shows the tolerance threshold.",
+  "file": "business_analysis.sql",
+  "sql": "SELECT CASE WHEN delay_days <= -7 THEN '1. 7+ days early'\n            WHEN delay_days <=  0 THEN '2. on time / up to 7 early'\n            WHEN delay_days <=  3 THEN '3. 0-3 days late'\n            WHEN delay_days <=  7 THEN '4. 3-7 days late'\n            WHEN delay_days <= 14 THEN '5. 7-14 days late'\n            ELSE                       '6. 14+ days late' END AS delay_bucket,\n       COUNT(*)                    AS orders,\n       ROUND(AVG(review_score), 2) AS avg_review_score\nFROM v_delivered\nWHERE review_score IS NOT NULL\nGROUP BY delay_bucket\nORDER BY delay_bucket;",
+  "columns": [
+   "delay_bucket",
+   "orders",
+   "avg_review_score"
+  ],
+  "rows": [
+   {
+    "delay_bucket": "1. 7+ days early",
+    "orders": 70673,
+    "avg_review_score": 4.32
+   },
+   {
+    "delay_bucket": "2. on time / up to 7 early",
+    "orders": 17229,
+    "avg_review_score": 4.2
+   },
+   {
+    "delay_bucket": "3. 0-3 days late",
+    "orders": 2635,
+    "avg_review_score": 3.77
+   },
+   {
+    "delay_bucket": "4. 3-7 days late",
+    "orders": 1773,
+    "avg_review_score": 2.32
+   },
+   {
+    "delay_bucket": "5. 7-14 days late",
+    "orders": 1748,
+    "avg_review_score": 1.74
+   },
+   {
+    "delay_bucket": "6. 14+ days late",
+    "orders": 1502,
+    "avg_review_score": 1.71
+   }
+  ],
+  "n_rows": 6
+ },
+ "Q27": {
+  "level": "ADVANCED",
+  "area": "E. Geographic Analysis",
+  "question": "Which states grew fastest comparing Jan-Aug 2017 with Jan-Aug 2018 (like-for-like months)?",
+  "explanation": "Conditional aggregation in a CTE builds both periods side by side; growth % ranks states with meaningful 2017 base.",
+  "file": "business_analysis.sql",
+  "sql": "WITH st AS (\n    SELECT customer_state,\n           SUM(CASE WHEN purchase_year = 2017 AND purchase_month <= '2017-08' THEN price ELSE 0 END) AS rev_2017,\n           SUM(CASE WHEN purchase_year = 2018 THEN price ELSE 0 END)                                AS rev_2018\n    FROM v_sales GROUP BY customer_state\n)\nSELECT customer_state,\n       ROUND(rev_2017, 2) AS rev_jan_aug_2017,\n       ROUND(rev_2018, 2) AS rev_jan_aug_2018,\n       ROUND(100.0 * (rev_2018 - rev_2017) / rev_2017, 1) AS growth_pct\nFROM st\nWHERE rev_2017 >= 50000\nORDER BY growth_pct DESC\nLIMIT 10;",
+  "columns": [
+   "customer_state",
+   "rev_jan_aug_2017",
+   "rev_jan_aug_2018",
+   "growth_pct"
+  ],
+  "rows": [
+   {
+    "customer_state": "SP",
+    "rev_jan_aug_2017": 1111718.45,
+    "rev_jan_aug_2018": 2960326.25,
+    "growth_pct": 166.3
+   },
+   {
+    "customer_state": "DF",
+    "rev_jan_aug_2017": 63341.95,
+    "rev_jan_aug_2018": 166262.04,
+    "growth_pct": 162.5
+   },
+   {
+    "customer_state": "ES",
+    "rev_jan_aug_2017": 60263.83,
+    "rev_jan_aug_2018": 153824.97,
+    "growth_pct": 155.3
+   },
+   {
+    "customer_state": "PE",
+    "rev_jan_aug_2017": 54303.71,
+    "rev_jan_aug_2018": 137775.88,
+    "growth_pct": 153.7
+   },
+   {
+    "customer_state": "MG",
+    "rev_jan_aug_2017": 337167.1,
+    "rev_jan_aug_2018": 851003.48,
+    "growth_pct": 152.4
+   },
+   {
+    "customer_state": "PR",
+    "rev_jan_aug_2017": 161448.68,
+    "rev_jan_aug_2018": 380766.31,
+    "growth_pct": 135.8
+   },
+   {
+    "customer_state": "SC",
+    "rev_jan_aug_2017": 121177.14,
+    "rev_jan_aug_2018": 284036.71,
+    "growth_pct": 134.4
+   },
+   {
+    "customer_state": "GO",
+    "rev_jan_aug_2017": 69113.85,
+    "rev_jan_aug_2018": 150350.62,
+    "growth_pct": 117.5
+   },
+   {
+    "customer_state": "BA",
+    "rev_jan_aug_2017": 127864.79,
+    "rev_jan_aug_2018": 272158.01,
+    "growth_pct": 112.8
+   },
+   {
+    "customer_state": "RS",
+    "rev_jan_aug_2017": 181061.83,
+    "rev_jan_aug_2018": 382652.74,
+    "growth_pct": 111.3
+   }
+  ],
+  "n_rows": 10
+ }
+}

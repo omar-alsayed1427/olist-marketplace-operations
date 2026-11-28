@@ -1,0 +1,1059 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"_Measures\", \"DimDate\", \"DimCustomer\", \"DimProduct\", \"DimSeller\", \"FactOrders\", \"FactOrderItems\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "relationships": [
+      {
+        "name": "450ce569-75c5-42bd-8b3a-a0dd1af62309",
+        "fromColumn": "purchase_date",
+        "fromTable": "FactOrders",
+        "toColumn": "Date",
+        "toTable": "DimDate"
+      },
+      {
+        "name": "1ea7c1d4-a6f6-458e-84fb-0efd28ed91d3",
+        "fromColumn": "customer_id",
+        "fromTable": "FactOrders",
+        "toColumn": "customer_id",
+        "toTable": "DimCustomer"
+      },
+      {
+        "name": "a6fc281a-be1d-43b6-be85-c677641a97c6",
+        "fromColumn": "order_id",
+        "fromTable": "FactOrderItems",
+        "toColumn": "order_id",
+        "toTable": "FactOrders"
+      },
+      {
+        "name": "6457b55c-b0f2-4d31-a7e3-c7b91f6ca9d1",
+        "fromColumn": "product_id",
+        "fromTable": "FactOrderItems",
+        "toColumn": "product_id",
+        "toTable": "DimProduct"
+      },
+      {
+        "name": "6848c137-b02b-43ea-8c08-786fbd0b3ecf",
+        "fromColumn": "seller_id",
+        "fromTable": "FactOrderItems",
+        "toColumn": "seller_id",
+        "toTable": "DimSeller"
+      },
+      {
+        "name": "aaffcac8-35ab-4f50-967a-38c42f876069",
+        "fromColumn": "purchase_date",
+        "fromTable": "FactOrderItems",
+        "isActive": false,
+        "toColumn": "Date",
+        "toTable": "DimDate"
+      }
+    ],
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "_Measures",
+        "columns": [
+          {
+            "name": "Placeholder",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "f692d1a9-e8ef-455a-8713-cb799dda7117",
+            "sourceColumn": "Placeholder",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "b5e18f09-606b-4ab0-9f5e-9b2564de0540",
+        "measures": [
+          {
+            "name": "Total Revenue",
+            "expression": "CALCULATE ( SUM ( FactOrderItems[price] ), FactOrderItems[in_scope] = 1 )",
+            "formatString": "\"R$\" #,##0",
+            "lineageTag": "f0313b0e-03d1-4447-866e-ceaf2d4916a4"
+          },
+          {
+            "name": "Total Freight",
+            "expression": "CALCULATE ( SUM ( FactOrderItems[freight_value] ), FactOrderItems[in_scope] = 1 )",
+            "formatString": "\"R$\" #,##0",
+            "lineageTag": "ab04557e-2a9f-4d60-84c5-8d84c5ab1e36"
+          },
+          {
+            "name": "Items Sold",
+            "expression": "CALCULATE ( COUNTROWS ( FactOrderItems ), FactOrderItems[in_scope] = 1 )",
+            "formatString": "#,##0",
+            "lineageTag": "95a601e7-37fe-40ea-b454-c421766efff2"
+          },
+          {
+            "name": "Avg Item Price",
+            "expression": "DIVIDE ( [Total Revenue], [Items Sold] )",
+            "formatString": "\"R$\" #,##0.00",
+            "lineageTag": "7bc37735-7cfe-492c-9160-6e0e8d5b258d"
+          },
+          {
+            "name": "Avg Item Freight",
+            "expression": "CALCULATE ( AVERAGE ( FactOrderItems[freight_value] ), FactOrderItems[in_scope] = 1 )",
+            "formatString": "\"R$\" #,##0.00",
+            "lineageTag": "4371a6fa-e600-45bd-a49d-8be8e4b24e05"
+          },
+          {
+            "name": "Avg Item Delivery Days",
+            "expression": "CALCULATE ( AVERAGE ( FactOrderItems[delivery_days] ), FactOrderItems[in_scope] = 1, FactOrderItems[order_status] = \"delivered\" )",
+            "formatString": "0.0",
+            "lineageTag": "721e0b10-47df-4177-bad7-f694aa4dd8d2"
+          },
+          {
+            "name": "Total Orders",
+            "expression": "IF ( ISFILTERED ( DimProduct ) || ISFILTERED ( DimSeller ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, CROSSFILTER ( FactOrderItems[order_id], FactOrders[order_id], BOTH ) ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1 ) )",
+            "formatString": "#,##0",
+            "lineageTag": "c9437490-7530-4b5f-8dfd-84c3402547b9"
+          },
+          {
+            "name": "Unique Customers",
+            "expression": "IF ( ISFILTERED ( DimProduct ) || ISFILTERED ( DimSeller ), CALCULATE ( DISTINCTCOUNT ( FactOrders[customer_unique_id] ), FactOrders[in_scope] = 1, CROSSFILTER ( FactOrderItems[order_id], FactOrders[order_id], BOTH ) ), CALCULATE ( DISTINCTCOUNT ( FactOrders[customer_unique_id] ), FactOrders[in_scope] = 1 ) )",
+            "formatString": "#,##0",
+            "lineageTag": "62d86f28-4ef9-47b5-9ce0-8e3d66243913"
+          },
+          {
+            "name": "Average Order Value",
+            "expression": "DIVIDE ( [Total Revenue], [Total Orders] )",
+            "formatString": "\"R$\" #,##0.00",
+            "lineageTag": "aaa0ebee-8f48-47f6-b11c-74fe38aebc8c"
+          },
+          {
+            "name": "Freight % of Revenue",
+            "expression": "DIVIDE ( [Total Freight], [Total Revenue] )",
+            "formatString": "0.0%",
+            "lineageTag": "de8a749d-597c-4041-9e05-1e71169ae061"
+          },
+          {
+            "name": "Late Delivery Rate",
+            "expression": "VAR _late = IF ( ISFILTERED ( DimProduct ) || ISFILTERED ( DimSeller ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, FactOrders[is_late] = 1, CROSSFILTER ( FactOrderItems[order_id], FactOrders[order_id], BOTH ) ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, FactOrders[is_late] = 1 ) ) VAR _deliv = IF ( ISFILTERED ( DimProduct ) || ISFILTERED ( DimSeller ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, NOT ISBLANK ( FactOrders[is_late] ), CROSSFILTER ( FactOrderItems[order_id], FactOrders[order_id], BOTH ) ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, NOT ISBLANK ( FactOrders[is_late] ) ) ) RETURN DIVIDE ( _late, _deliv )",
+            "formatString": "0.0%",
+            "lineageTag": "62623419-e876-4846-ab96-4dd00631e069"
+          },
+          {
+            "name": "Avg Delivery Days",
+            "expression": "IF ( ISFILTERED ( DimProduct ) || ISFILTERED ( DimSeller ), CALCULATE ( AVERAGE ( FactOrders[delivery_days] ), FactOrders[in_scope] = 1, FactOrders[order_status] = \"delivered\", CROSSFILTER ( FactOrderItems[order_id], FactOrders[order_id], BOTH ) ), CALCULATE ( AVERAGE ( FactOrders[delivery_days] ), FactOrders[in_scope] = 1, FactOrders[order_status] = \"delivered\" ) )",
+            "formatString": "0.0",
+            "lineageTag": "1cf00ebf-63d6-4ea1-b19d-f80664a4e790"
+          },
+          {
+            "name": "Avg Review Score",
+            "expression": "IF ( ISFILTERED ( DimProduct ) || ISFILTERED ( DimSeller ), CALCULATE ( AVERAGE ( FactOrders[review_score] ), FactOrders[in_scope] = 1, CROSSFILTER ( FactOrderItems[order_id], FactOrders[order_id], BOTH ) ), CALCULATE ( AVERAGE ( FactOrders[review_score] ), FactOrders[in_scope] = 1 ) )",
+            "formatString": "0.00",
+            "lineageTag": "57f2e3e2-a0c4-4f57-88b6-c94d97d615c3"
+          },
+          {
+            "name": "% Low Reviews (1-2 stars)",
+            "expression": "VAR _low = IF ( ISFILTERED ( DimProduct ) || ISFILTERED ( DimSeller ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, FactOrders[review_score] <= 2, CROSSFILTER ( FactOrderItems[order_id], FactOrders[order_id], BOTH ) ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, FactOrders[review_score] <= 2 ) ) VAR _rated = IF ( ISFILTERED ( DimProduct ) || ISFILTERED ( DimSeller ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, NOT ISBLANK ( FactOrders[review_score] ), CROSSFILTER ( FactOrderItems[order_id], FactOrders[order_id], BOTH ) ), CALCULATE ( COUNTROWS ( FactOrders ), FactOrders[in_scope] = 1, NOT ISBLANK ( FactOrders[review_score] ) ) ) RETURN DIVIDE ( _low, _rated )",
+            "formatString": "0.0%",
+            "lineageTag": "023661e9-4571-47fb-8883-d310973f7234"
+          },
+          {
+            "name": "Repeat Customer Rate",
+            "expression": "VAR _rep = CALCULATE ( DISTINCTCOUNT ( FactOrders[customer_unique_id] ), FactOrders[in_scope] = 1, FactOrders[customer_type] = \"Repeat Customer\" ) VAR _tot = CALCULATE ( DISTINCTCOUNT ( FactOrders[customer_unique_id] ), FactOrders[in_scope] = 1 ) RETURN DIVIDE ( _rep, _tot )",
+            "formatString": "0.00%",
+            "lineageTag": "4a1f91ca-1d16-49cd-a196-c65f9ef51180"
+          },
+          {
+            "name": "Previous Month Revenue",
+            "expression": "CALCULATE ( [Total Revenue], DATEADD ( DimDate[Date], -1, MONTH ) )",
+            "formatString": "\"R$\" #,##0",
+            "lineageTag": "a152e9aa-d9fc-49da-9cc1-f450cbded2a6"
+          },
+          {
+            "name": "Revenue MoM Growth %",
+            "expression": "IF ( NOT ISBLANK ( [Total Revenue] ), DIVIDE ( [Total Revenue] - [Previous Month Revenue], [Previous Month Revenue] ) )",
+            "formatString": "+0.0%;-0.0%;0.0%",
+            "lineageTag": "7adad729-cede-4ff8-b359-fb079205e317"
+          },
+          {
+            "name": "Previous Year Revenue",
+            "expression": "CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( DimDate[Date] ) )",
+            "formatString": "\"R$\" #,##0",
+            "lineageTag": "d682e0bd-043f-4c82-bf17-08c49c91f5a6"
+          },
+          {
+            "name": "Revenue YoY Growth %",
+            "expression": "IF ( NOT ISBLANK ( [Total Revenue] ), DIVIDE ( [Total Revenue] - [Previous Year Revenue], [Previous Year Revenue] ) )",
+            "formatString": "+0.0%;-0.0%;0.0%",
+            "lineageTag": "dc227593-b16c-4630-8e36-d0e985e34ef8"
+          },
+          {
+            "name": "Revenue Cumulative",
+            "expression": "IF ( NOT ISBLANK ( [Total Revenue] ), CALCULATE ( [Total Revenue], FILTER ( ALL ( DimDate ), DimDate[Date] <= MAX ( DimDate[Date] ) ) ) )",
+            "formatString": "\"R$\" #,##0",
+            "lineageTag": "59b2da42-8c6b-431a-a97b-ebeacc2684db"
+          },
+          {
+            "name": "Revenue 3M Moving Avg",
+            "expression": "VAR _end = MAX ( DimDate[Date] ) VAR _months = CALCULATETABLE ( VALUES ( DimDate[Year-Month] ), DATESINPERIOD ( DimDate[Date], _end, -3, MONTH ) ) RETURN IF ( NOT ISBLANK ( [Total Revenue] ), AVERAGEX ( _months, CALCULATE ( [Total Revenue] ) ) )",
+            "formatString": "\"R$\" #,##0",
+            "lineageTag": "b3dbaf55-eae5-4aca-a646-0bb32e45a4d6"
+          },
+          {
+            "name": "Category Revenue Rank",
+            "expression": "IF ( NOT ISBLANK ( [Total Revenue] ), RANKX ( ALLSELECTED ( DimProduct[category_en] ), [Total Revenue], , DESC, DENSE ) )",
+            "formatString": "#,##0",
+            "lineageTag": "05a7ef15-8dde-403d-96d9-34780950b99a"
+          },
+          {
+            "name": "Cumulative Revenue % (Pareto)",
+            "expression": "VAR _cur = [Total Revenue] VAR _all = CALCULATE ( [Total Revenue], ALLSELECTED ( DimProduct[category_en] ) ) RETURN IF ( NOT ISBLANK ( _cur ), DIVIDE ( SUMX ( FILTER ( ALLSELECTED ( DimProduct[category_en] ), [Total Revenue] >= _cur ), [Total Revenue] ), _all ) )",
+            "formatString": "0.0%",
+            "lineageTag": "c7cb562f-05e4-4090-b275-385e6c424b27"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "_Measures",
+            "mode": "import",
+            "source": {
+              "expression": "let Source = #table(type table [Placeholder = text], {}) in Source",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimDate",
+        "columns": [
+          {
+            "name": "Date",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "isKey": true,
+            "lineageTag": "82cbdce4-4e57-4495-87cc-e3dde9b5fa12",
+            "sourceColumn": "Date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "lineageTag": "2a8f2872-b1f2-446c-b25d-747172142204",
+            "sourceColumn": "Year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Month Number",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "71b4e6e0-74f5-4b9a-a688-1aa7a172f123",
+            "sourceColumn": "Month Number",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "lineageTag": "e6da6922-f558-4746-b3b2-3d4e9ee83eec",
+            "sortByColumn": "Month Number",
+            "sourceColumn": "Month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Year-Month",
+            "dataType": "string",
+            "lineageTag": "6b9fdccd-d885-4f95-a54e-70b15bca49a6",
+            "sourceColumn": "Year-Month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Year-Quarter",
+            "dataType": "string",
+            "lineageTag": "ace594c1-4348-411a-a492-784a9b7013ab",
+            "sourceColumn": "Year-Quarter",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Weekday",
+            "dataType": "string",
+            "lineageTag": "87a3926f-527e-4091-8e6c-761901eb20e5",
+            "sortByColumn": "Weekday Number",
+            "sourceColumn": "Weekday",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Weekday Number",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "4e8f1e19-33a3-4459-acb0-458d96045ef7",
+            "sourceColumn": "Weekday Number",
+            "summarizeBy": "none"
+          }
+        ],
+        "dataCategory": "Time",
+        "lineageTag": "fee2d52c-d567-418e-b4b0-62d23eb0b8ac",
+        "partitions": [
+          {
+            "name": "DimDate",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Start = #date(2016, 9, 1),",
+                "    End = #date(2018, 10, 31),",
+                "    Days = Duration.Days(End - Start) + 1,",
+                "    Dates = List.Dates(Start, Days, #duration(1, 0, 0, 0)),",
+                "    T = Table.FromList(Dates, Splitter.SplitByNothing(), {\"Date\"}, null, ExtraValues.Error),",
+                "    Typed = Table.TransformColumnTypes(T, {{\"Date\", type date}}),",
+                "    Year = Table.AddColumn(Typed, \"Year\", each Date.Year([Date]), Int64.Type),",
+                "    MonthNum = Table.AddColumn(Year, \"Month Number\", each Date.Month([Date]), Int64.Type),",
+                "    MName = Table.AddColumn(MonthNum, \"Month\", each Date.ToText([Date], \"MMM\"), type text),",
+                "    YM = Table.AddColumn(MName, \"Year-Month\", each Date.ToText([Date], \"yyyy-MM\"), type text),",
+                "    YQ = Table.AddColumn(YM, \"Year-Quarter\", each Text.From(Date.Year([Date])) & \"-Q\" & Text.From(Date.QuarterOfYear([Date])), type text),",
+                "    Dow = Table.AddColumn(YQ, \"Weekday\", each Date.ToText([Date], \"ddd\"), type text),",
+                "    DowN = Table.AddColumn(Dow, \"Weekday Number\", each Date.DayOfWeek([Date], Day.Monday), Int64.Type)",
+                "in",
+                "    DowN"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimCustomer",
+        "columns": [
+          {
+            "name": "customer_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "37eaa090-e603-4d68-b875-52e88bea48c0",
+            "sourceColumn": "customer_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_unique_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "a90cdeb6-3bc4-4deb-81d9-8d3d282b78e7",
+            "sourceColumn": "customer_unique_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_city",
+            "dataType": "string",
+            "lineageTag": "318befc5-b8ce-4ad7-a700-a9e69c85e2f0",
+            "sourceColumn": "customer_city",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_state",
+            "dataCategory": "StateOrProvince",
+            "dataType": "string",
+            "lineageTag": "d5f6f605-99b4-4805-932f-e16e1ec85027",
+            "sourceColumn": "customer_state",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "422132f2-2784-4828-895d-4c8e98c22527",
+        "partitions": [
+          {
+            "name": "DimCustomer",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ProcessedFolder & \"/dim_customers.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"customer_id\", type text}, {\"customer_unique_id\", type text}, {\"customer_city\", type text}, {\"customer_state\", type text}}, \"en-US\"),",
+                "    Keep = Table.SelectColumns(Typed, {\"customer_id\", \"customer_unique_id\", \"customer_city\", \"customer_state\"})",
+                "in",
+                "    Keep"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimProduct",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "fa8b3104-60dd-4ef9-b7f1-30d7cf9ca70a",
+            "sourceColumn": "product_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "category_en",
+            "dataType": "string",
+            "lineageTag": "57ca9c63-f9b3-4f9a-aa99-1da98d117b03",
+            "sourceColumn": "category_en",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "product_weight_g",
+            "dataType": "double",
+            "lineageTag": "5e7a2c4e-4f4c-4ab9-bac9-1b3f03e7f088",
+            "sourceColumn": "product_weight_g",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "product_photos_qty",
+            "dataType": "double",
+            "lineageTag": "84b46b3f-d23b-43e6-befc-f30e970230d0",
+            "sourceColumn": "product_photos_qty",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "3d34f9ce-aa05-465b-97ac-db08f972144a",
+        "partitions": [
+          {
+            "name": "DimProduct",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ProcessedFolder & \"/dim_products.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"product_id\", type text}, {\"category_en\", type text}, {\"product_weight_g\", type number}, {\"product_photos_qty\", type number}}, \"en-US\"),",
+                "    Keep = Table.SelectColumns(Typed, {\"product_id\", \"category_en\", \"product_weight_g\", \"product_photos_qty\"}),",
+                "    Clean = Table.TransformColumns(Keep, {{\"category_en\", each Text.Proper(Text.Replace(_, \"_\", \" \")), type text}})",
+                "in",
+                "    Clean"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimSeller",
+        "columns": [
+          {
+            "name": "seller_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "9187d72d-1f4e-4e01-9358-5c0a298acfd8",
+            "sourceColumn": "seller_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_city",
+            "dataType": "string",
+            "lineageTag": "3aa26fb4-a59a-4b1e-b2eb-64155ccca7d5",
+            "sourceColumn": "seller_city",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_state",
+            "dataCategory": "StateOrProvince",
+            "dataType": "string",
+            "lineageTag": "0566c795-a6ce-4a84-b4d4-49a7c4d70d41",
+            "sourceColumn": "seller_state",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "6eca4741-0cc2-4ec5-9045-8403beab2a7c",
+        "partitions": [
+          {
+            "name": "DimSeller",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ProcessedFolder & \"/dim_sellers.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"seller_id\", type text}, {\"seller_city\", type text}, {\"seller_state\", type text}}, \"en-US\"),",
+                "    Keep = Table.SelectColumns(Typed, {\"seller_id\", \"seller_city\", \"seller_state\"})",
+                "in",
+                "    Keep"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "FactOrders",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "ff5c8ee3-a512-476d-9da6-cb19352c5eea",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "63ef9a09-753a-4da4-b9fd-453c86cfe99a",
+            "sourceColumn": "customer_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_unique_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "11d0e408-876f-4a2b-a2ad-2c6482148c41",
+            "sourceColumn": "customer_unique_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_status",
+            "dataType": "string",
+            "lineageTag": "49cdcf0f-a238-46d2-be53-50c9295ddaa2",
+            "sourceColumn": "order_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_date",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "isHidden": true,
+            "lineageTag": "046130db-8b21-4f56-8c8b-0117949d6d32",
+            "sourceColumn": "purchase_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_month",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "fbd86400-4958-46e6-87ee-350330395462",
+            "sourceColumn": "purchase_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_year",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "ebcf4437-a3ee-4f15-9321-aca7475de3e5",
+            "sourceColumn": "purchase_year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_dow",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "dcbcfada-5ac2-42c5-9b63-07c60753fcb8",
+            "sourceColumn": "purchase_dow",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_hour",
+            "dataType": "int64",
+            "lineageTag": "221b43aa-5a74-4d5a-ae70-b115ad20ce23",
+            "sourceColumn": "purchase_hour",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delivery_days",
+            "dataType": "double",
+            "lineageTag": "0c0c9679-3d38-4650-b32b-64e93c85d283",
+            "sourceColumn": "delivery_days",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delay_days",
+            "dataType": "double",
+            "lineageTag": "e6d36f64-5bfd-4aba-815f-4901d2bb74ce",
+            "sourceColumn": "delay_days",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_late",
+            "dataType": "double",
+            "isHidden": true,
+            "lineageTag": "6da06598-05eb-48d9-a7ef-1f41658d5b22",
+            "sourceColumn": "is_late",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_valid_sale",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "14404118-a684-4c4f-9131-0305318afd55",
+            "sourceColumn": "is_valid_sale",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "in_analysis_window",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "c408d3ea-72d1-47d1-a272-63da63676901",
+            "sourceColumn": "in_analysis_window",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_state",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "dd2a7c70-412b-4176-9933-32582342f967",
+            "sourceColumn": "customer_state",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "n_items",
+            "dataType": "double",
+            "lineageTag": "791b00a0-80d0-4370-b8dc-3310dba1c044",
+            "sourceColumn": "n_items",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "items_value",
+            "dataType": "double",
+            "lineageTag": "76ecf5c6-4000-4f64-9a85-13c47a4144f6",
+            "sourceColumn": "items_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "freight_value",
+            "dataType": "double",
+            "lineageTag": "cdef56bd-7b3e-42de-9351-9b020d869eb3",
+            "sourceColumn": "freight_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "payment_value",
+            "dataType": "double",
+            "lineageTag": "42f5ee08-ef61-4274-bf5c-40ec50a19e2d",
+            "sourceColumn": "payment_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "max_installments",
+            "dataType": "double",
+            "lineageTag": "280c96bd-7a07-4156-9c11-428cd44eac84",
+            "sourceColumn": "max_installments",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "main_payment_type",
+            "dataType": "string",
+            "lineageTag": "e93ea458-2768-4921-82c7-97395ceb09f2",
+            "sourceColumn": "main_payment_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "review_score",
+            "dataType": "double",
+            "lineageTag": "b461dba1-c293-40ff-b455-56bb1e24a6ab",
+            "sourceColumn": "review_score",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_total",
+            "dataType": "double",
+            "lineageTag": "d66ab58b-75df-4073-b9e8-63bc26678ab1",
+            "sourceColumn": "order_total",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "in_scope",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "3d7d0240-ac67-4bef-a405-dc6fc34fdff3",
+            "sourceColumn": "in_scope",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "weekday_label",
+            "dataType": "string",
+            "lineageTag": "a714f22f-7397-4251-a647-dfddc3339e78",
+            "sourceColumn": "weekday_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_value_band",
+            "dataType": "string",
+            "lineageTag": "3e46141b-f853-4a5e-99ae-e7621a8bafff",
+            "sourceColumn": "order_value_band",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delay_bucket",
+            "dataType": "string",
+            "lineageTag": "5c21b56f-a256-4586-b7b4-efc17d400cca",
+            "sourceColumn": "delay_bucket",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "installment_band",
+            "dataType": "string",
+            "lineageTag": "5f4a66f3-4dbd-4427-9d00-1dd69c2f66fb",
+            "sourceColumn": "installment_band",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "review_label",
+            "dataType": "string",
+            "lineageTag": "29d9f48f-ca3b-4e13-bbf8-18318e8e96d6",
+            "sourceColumn": "review_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_type",
+            "dataType": "string",
+            "lineageTag": "5c467113-9837-47e6-9e6c-5ec4cb80f9d6",
+            "sourceColumn": "customer_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cohort_quarter",
+            "dataType": "string",
+            "lineageTag": "aed4728f-d47d-4ba2-9a8e-ae7939843b33",
+            "sourceColumn": "cohort_quarter",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "1ef734ef-714a-4a1f-ab92-4b0992dd14da",
+        "partitions": [
+          {
+            "name": "FactOrders",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ProcessedFolder & \"/fact_orders.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"order_id\", type text}, {\"customer_id\", type text}, {\"customer_unique_id\", type text},",
+                "        {\"order_status\", type text}, {\"purchase_date\", type date}, {\"purchase_month\", type text},",
+                "        {\"purchase_year\", Int64.Type}, {\"purchase_dow\", type text}, {\"purchase_hour\", Int64.Type},",
+                "        {\"delivery_days\", type number}, {\"delay_days\", type number}, {\"is_late\", type number},",
+                "        {\"is_valid_sale\", Int64.Type}, {\"in_analysis_window\", Int64.Type}, {\"customer_state\", type text},",
+                "        {\"n_items\", type number}, {\"items_value\", type number}, {\"freight_value\", type number},",
+                "        {\"payment_value\", type number}, {\"max_installments\", type number},",
+                "        {\"main_payment_type\", type text}, {\"review_score\", type number}, {\"order_total\", type number}",
+                "    }, \"en-US\"),",
+                "    KeepCols = Table.SelectColumns(Typed, {",
+                "        \"order_id\", \"customer_id\", \"customer_unique_id\", \"order_status\", \"purchase_date\",",
+                "        \"purchase_month\", \"purchase_year\", \"purchase_dow\", \"purchase_hour\", \"delivery_days\",",
+                "        \"delay_days\", \"is_late\", \"is_valid_sale\", \"in_analysis_window\", \"customer_state\",",
+                "        \"n_items\", \"items_value\", \"freight_value\", \"payment_value\", \"max_installments\",",
+                "        \"main_payment_type\", \"review_score\", \"order_total\"",
+                "    }),",
+                "    InScope = Table.AddColumn(KeepCols, \"in_scope\", each if [is_valid_sale] = 1 and [in_analysis_window] = 1 and [n_items] <> null then 1 else 0, Int64.Type),",
+                "    WeekdayLbl = Table.AddColumn(InScope, \"weekday_label\", each Text.From(Date.DayOfWeek([purchase_date], Day.Monday) + 1) & \". \" & Text.Start([purchase_dow], 3), type text),",
+                "    ValBand = Table.AddColumn(WeekdayLbl, \"order_value_band\", each",
+                "        if [items_value] = null then null",
+                "        else if [items_value] < 50 then \"1. < R$50\"",
+                "        else if [items_value] < 100 then \"2. R$50-99\"",
+                "        else if [items_value] < 200 then \"3. R$100-199\"",
+                "        else if [items_value] < 500 then \"4. R$200-499\"",
+                "        else \"5. R$500+\", type text),",
+                "    DelayBkt = Table.AddColumn(ValBand, \"delay_bucket\", each",
+                "        if [delay_days] = null then null",
+                "        else if [delay_days] <= -7 then \"1. 7+ days early\"",
+                "        else if [delay_days] <= 0 then \"2. On time\"",
+                "        else if [delay_days] <= 3 then \"3. 0-3d late\"",
+                "        else if [delay_days] <= 7 then \"4. 3-7d late\"",
+                "        else if [delay_days] <= 14 then \"5. 7-14d late\"",
+                "        else \"6. 14+d late\", type text),",
+                "    InstBand = Table.AddColumn(DelayBkt, \"installment_band\", each",
+                "        if [max_installments] = null then null",
+                "        else if [max_installments] <= 1 then \"1. 1 payment\"",
+                "        else if [max_installments] <= 3 then \"2. 2-3\"",
+                "        else if [max_installments] <= 6 then \"3. 4-6\"",
+                "        else if [max_installments] <= 10 then \"4. 7-10\"",
+                "        else \"5. 11+\", type text),",
+                "    RevLbl = Table.AddColumn(InstBand, \"review_label\", each if [review_score] = null then null else Text.From(Int64.From([review_score])) & \" \u2605\", type text),",
+                "    ScopeRows = Table.SelectRows(RevLbl, each [in_scope] = 1),",
+                "    CustAgg = Table.Group(ScopeRows, {\"customer_unique_id\"}, {",
+                "        {\"cust_orders\", each Table.RowCount(_), Int64.Type},",
+                "        {\"first_date\", each List.Min([purchase_date]), type date}",
+                "    }),",
+                "    CustTyped = Table.AddColumn(CustAgg, \"customer_type\", each if [cust_orders] > 1 then \"Repeat Customer\" else \"One-Time Customer\", type text),",
+                "    CustCohort = Table.AddColumn(CustTyped, \"cohort_quarter\", each Text.From(Date.Year([first_date])) & \"-Q\" & Text.From(Date.QuarterOfYear([first_date])), type text),",
+                "    Joined = Table.NestedJoin(RevLbl, {\"customer_unique_id\"}, CustCohort, {\"customer_unique_id\"}, \"CustMeta\", JoinKind.LeftOuter),",
+                "    Expanded = Table.ExpandTableColumn(Joined, \"CustMeta\", {\"customer_type\", \"cohort_quarter\"})",
+                "in",
+                "    Expanded"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "FactOrderItems",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "64c7455a-39d4-427b-ace9-879ecc7b114d",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_item_id",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "7587c76a-1470-4ad9-8f52-07a5f72c6ea7",
+            "sourceColumn": "order_item_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "265f3350-0a6b-4892-b1a2-81aac8d4976a",
+            "sourceColumn": "product_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "0b4a6c2d-c38b-44d9-bf78-5d37d2ba6524",
+            "sourceColumn": "seller_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "price",
+            "dataType": "double",
+            "lineageTag": "791e6ccb-1991-404c-8b3d-07a4ceb0328d",
+            "sourceColumn": "price",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "freight_value",
+            "dataType": "double",
+            "lineageTag": "c727eec5-6d95-4d15-a1d3-1f5194246917",
+            "sourceColumn": "freight_value",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "item_total",
+            "dataType": "double",
+            "lineageTag": "477ba9bd-a68e-478a-a4a3-595c93f0e8a2",
+            "sourceColumn": "item_total",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "price_outlier_flag",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "97b40347-6c4e-460a-b239-cd3625b2fa87",
+            "sourceColumn": "price_outlier_flag",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "45c55727-3ea8-4488-9d72-fe6cffc93c82",
+            "sourceColumn": "customer_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_status",
+            "dataType": "string",
+            "lineageTag": "ace2b262-df4c-4e61-a982-e4d228f43d0b",
+            "sourceColumn": "order_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_date",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "Long Date",
+            "isHidden": true,
+            "lineageTag": "e7f81cda-6dcd-4e08-8789-f83659e1d329",
+            "sourceColumn": "purchase_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_month",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "278be956-162c-4ae6-9964-4ef39e21e644",
+            "sourceColumn": "purchase_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_year",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "1e5a5f5b-8c6f-4bca-9676-437658851ce0",
+            "sourceColumn": "purchase_year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delivery_days",
+            "dataType": "double",
+            "lineageTag": "834f13ad-8bfc-485b-913e-d3a5a114409e",
+            "sourceColumn": "delivery_days",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delay_days",
+            "dataType": "double",
+            "lineageTag": "014bb47a-f8b4-4a66-ba0a-567e8fbb9b34",
+            "sourceColumn": "delay_days",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_late",
+            "dataType": "double",
+            "isHidden": true,
+            "lineageTag": "a27dc47b-a2bb-4079-92b4-4b15db731724",
+            "sourceColumn": "is_late",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_valid_sale",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "4fffdc43-a61f-45e7-b01b-11abb20f3e0b",
+            "sourceColumn": "is_valid_sale",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "in_analysis_window",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "c991d4a7-6660-4612-a958-c87cfb0f0172",
+            "sourceColumn": "in_analysis_window",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_unique_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "79854e2b-1853-4df4-a3ec-1f6a10cfa20c",
+            "sourceColumn": "customer_unique_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_state",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "d4accd8c-3a64-4d1d-b682-26c17ee2b355",
+            "sourceColumn": "customer_state",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "category_en",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "bcc6540b-5e57-4b99-93bf-f7deef353126",
+            "sourceColumn": "category_en",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_state",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "34af0134-79ab-4deb-a73a-5bba4d9cef7c",
+            "sourceColumn": "seller_state",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "review_score",
+            "dataType": "double",
+            "lineageTag": "c84d4129-8858-41d0-8d15-ea377cf0edf6",
+            "sourceColumn": "review_score",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "main_payment_type",
+            "dataType": "string",
+            "lineageTag": "34db3ecc-9eb7-4fef-8d87-4cafc5093663",
+            "sourceColumn": "main_payment_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "in_scope",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "fd182c44-b00b-4e52-8c8e-e4b917621846",
+            "sourceColumn": "in_scope",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "route_type",
+            "dataType": "string",
+            "lineageTag": "a563eed8-1c29-45c1-9542-d566c6309384",
+            "sourceColumn": "route_type",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "e57778bd-0624-4aee-a64c-dffa8b20910b",
+        "partitions": [
+          {
+            "name": "FactOrderItems",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ProcessedFolder & \"/fact_order_items.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"order_id\", type text}, {\"order_item_id\", Int64.Type}, {\"product_id\", type text},",
+                "        {\"seller_id\", type text}, {\"price\", type number}, {\"freight_value\", type number},",
+                "        {\"item_total\", type number}, {\"price_outlier_flag\", Int64.Type}, {\"customer_id\", type text},",
+                "        {\"order_status\", type text}, {\"purchase_date\", type date}, {\"purchase_month\", type text},",
+                "        {\"purchase_year\", Int64.Type}, {\"delivery_days\", type number}, {\"delay_days\", type number},",
+                "        {\"is_late\", type number}, {\"is_valid_sale\", Int64.Type}, {\"in_analysis_window\", Int64.Type},",
+                "        {\"customer_unique_id\", type text}, {\"customer_state\", type text}, {\"category_en\", type text},",
+                "        {\"seller_state\", type text}, {\"review_score\", type number}, {\"main_payment_type\", type text}",
+                "    }, \"en-US\"),",
+                "    NoDupes = Table.Distinct(Typed, {\"order_id\", \"order_item_id\"}),",
+                "    KeepCols = Table.SelectColumns(NoDupes, {",
+                "        \"order_id\", \"order_item_id\", \"product_id\", \"seller_id\", \"price\", \"freight_value\",",
+                "        \"item_total\", \"price_outlier_flag\", \"customer_id\", \"order_status\", \"purchase_date\",",
+                "        \"purchase_month\", \"purchase_year\", \"delivery_days\", \"delay_days\", \"is_late\",",
+                "        \"is_valid_sale\", \"in_analysis_window\", \"customer_unique_id\", \"customer_state\",",
+                "        \"category_en\", \"seller_state\", \"review_score\", \"main_payment_type\"",
+                "    }),",
+                "    InScope = Table.AddColumn(KeepCols, \"in_scope\", each if [is_valid_sale] = 1 and [in_analysis_window] = 1 then 1 else 0, Int64.Type),",
+                "    Route = Table.AddColumn(InScope, \"route_type\", each if [customer_state] = [seller_state] then \"Same State\" else \"Cross-State\", type text)",
+                "in",
+                "    Route"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ],
+    "expressions": [
+      {
+        "name": "ProcessedFolder",
+        "kind": "m",
+        "expression": "\"\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ]
+  }
+}

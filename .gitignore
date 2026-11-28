@@ -1,0 +1,10 @@
+**/data/raw/
+**/data/processed/
+**/.pbi/
+**/__pycache__/
+**/.ipynb_checkpoints/
+*.sqlite
+*.db
+~$*
+desktop.ini
+.env

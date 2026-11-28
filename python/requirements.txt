@@ -1,0 +1,10 @@
+# Tested with Python 3.13
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8
+seaborn>=0.13
+# Excel build + validation
+xlsxwriter>=3.2
+openpyxl>=3.1
+# To open / re-run the notebook interactively
+jupyterlab>=4.0
