@@ -1,0 +1,8 @@
+Parent Table,Parent Key,Child Table,Child Key,Relationship,Description
+customers,customer_id,orders,customer_id,1-to-1 in sample,customer_id identifies an order-level customer record. Use customer_unique_id to track repeat buyers.
+orders,order_id,order_items,order_id,1-to-many,An order can contain multiple items
+orders,order_id,order_payments,order_id,1-to-many,An order can have multiple payment records
+orders,order_id,order_reviews,order_id,1-to-many,An order can have review records
+products,product_id,order_items,product_id,1-to-many,A product can appear in multiple order items
+sellers,seller_id,order_items,seller_id,1-to-many,A seller can sell multiple order items
+product_category_translation,product_category_name,products,product_category_name,1-to-many,A category can be associated with multiple products

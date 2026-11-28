@@ -22,6 +22,10 @@ The analysis covers January 2017 to August 2018. It counts item sales separately
 - [Power BI report](powerbi)
 - [SQL test results](SQL_CHECKS.md)
 
+## Check the joins before measuring revenue
+
+One order can have several items and several payments. Joining both files directly overstates raw item sales by 4.54%. Grouping payments by order first keeps the original item count and sales total. The audit uses the full raw files. The commercial analysis uses the reporting window described above. [Payment comparison](data_quality/payment_fanout.csv) · [Key checks](data_quality/join_checks.csv)
+
 ## How the numbers fit together
 
 Count orders in the order table. Add item prices in the item table. An order can contain several items, so joining reviews directly to item rows would give some orders more weight in the average score.
@@ -43,6 +47,8 @@ Download the Brazilian E-Commerce Public Dataset by Olist. Put its CSV files in 
 
 ```sh
 python -m pip install -r python/requirements.txt
+python data_quality/check_keys.py data/raw
+python data_quality/payment_fanout.py data/raw
 python python/01_clean_data.py
 python sql/run_sql.py
 python python/02_build_excel.py

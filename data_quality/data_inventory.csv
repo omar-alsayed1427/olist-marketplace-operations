@@ -1,0 +1,10 @@
+Table,File,Rows,Columns,Grain,Primary Key,Foreign Keys,Description
+customers,olist_customers_dataset.csv,99441,5,One row per customer-order relationship,customer_id,[],Customer location and customer identification data
+orders,olist_orders_dataset.csv,99441,8,One row per order,order_id,['customer_id'],Order status and order lifecycle timestamps
+order_items,olist_order_items_dataset.csv,112650,7,One row per product item within an order,order_id + order_item_id,"['order_id', 'product_id', 'seller_id']","Products, sellers, prices and freight associated with orders"
+order_payments,olist_order_payments_dataset.csv,103886,5,One row per payment installment/method within an order,order_id + payment_sequential,['order_id'],"Payment method, installments and payment value"
+geolocation,olist_geolocation_dataset.csv,1000163,5,One row per geolocation record,No single reliable business key,[],Brazilian ZIP-code prefix and geographic coordinates
+order_reviews,olist_order_reviews_dataset.csv,99224,7,One row per order review,No unique review_id in this release,['order_id'],Customer review scores and review comments
+product_category_translation,product_category_name_translation.csv,71,2,One row per product category translation,product_category_name,[],Portuguese to English product category translation
+products,olist_products_dataset.csv,32951,9,One row per product,product_id,['product_category_name'],Product characteristics and category information
+sellers,olist_sellers_dataset.csv,3095,4,One row per seller,seller_id,[],Seller identification and geographic information

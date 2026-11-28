@@ -1,0 +1,8 @@
+parent,child,child_key,duplicate_parent_keys,missing_child_keys,unmatched_nonnull_keys
+customers,orders,customer_id,0,0,0
+orders,order_items,order_id,0,0,0
+orders,order_payments,order_id,0,0,0
+orders,order_reviews,order_id,0,0,0
+products,order_items,product_id,0,0,0
+sellers,order_items,seller_id,0,0,0
+product_category_translation,products,product_category_name,0,610,13

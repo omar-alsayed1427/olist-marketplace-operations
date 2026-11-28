@@ -1,5 +1,18 @@
 # Questions about orders and delivery
 
+## Before joining the files
+
+| Question | Finding |
+| --- | --- |
+| Could duplicate parent keys multiply rows across the seven key checks? | Each populated parent key was unique. |
+| Do items, reviews and payments point to known orders? | All populated order IDs matched. |
+| Which products would an inner translation join drop? | 610 products have no category and 13 have a category without a translation. |
+| Does the payment join change raw item sales? | Direct joining adds R$617,606.61. Grouping payments first preserves 112,650 items and R$13,591,643.70 in sales. |
+
+[Table inventory](data_quality/data_inventory.csv) · [Join definitions](data_quality/relationships.csv) · [Key results](data_quality/join_checks.csv) · [Payment test](data_quality/payment_fanout.py)
+
+## Sales and delivery
+
 The table follows the query IDs in the [saved results](sql/query_results.json). Open a query file and search for its ID to see the calculation.
 
 | ID | Question | Query | Result rows |
